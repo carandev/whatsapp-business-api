@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0](https://github.com/carandev/whatsapp-business-api/compare/v0.6.0...v0.7.0) (2026-12-23)
+
+
+### Features
+
+* **messages:** support catalog, product and order messages ([9030b91](https://github.com/carandev/whatsapp-business-api/commit/9030b91c77a001803ef30ada1308dabbe32b5ee0))
+* **messages:** support catalog, product and order messages ([16d4a58](https://github.com/carandev/whatsapp-business-api/commit/16d4a588e3af31c0c0ac4eed527b5aa1a4a92409)), closes [#81](https://github.com/carandev/whatsapp-business-api/issues/81)
+
 ## [0.6.0](https://github.com/carandev/whatsapp-business-api/compare/v0.5.1...v0.6.0) (2026-11-16)
 
 
