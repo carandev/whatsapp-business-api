@@ -15,6 +15,7 @@ namespace Carandev.WhatsApp.Sdk.Models.Templates;
 [JsonDerivedType(typeof(CopyCodeButton), "COPY_CODE")]
 [JsonDerivedType(typeof(CatalogButton), "CATALOG")]
 [JsonDerivedType(typeof(FlowButton), "FLOW")]
+[JsonDerivedType(typeof(MpmButton), "MPM")]
 public abstract record TemplateButton
 {
     private protected TemplateButton()
@@ -269,8 +270,32 @@ public sealed record FlowButton : TemplateButton
 }
 
 /// <summary>
+/// The single button of a multi-product message (MPM) template, which opens the products sent
+/// with the template. Send the products with a <c>ButtonParameterComponent</c> of sub-type
+/// <c>Mpm</c> carrying an <c>ActionParameter</c>.
+/// </summary>
+public sealed record MpmButton : TemplateButton
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MpmButton"/> class.
+    /// </summary>
+    /// <param name="text">The button's display label, e.g. <c>View items</c>. Must not be null, empty, or whitespace.</param>
+    public MpmButton(string text)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(text);
+        Text = text;
+    }
+
+    /// <summary>
+    /// The button's display label.
+    /// </summary>
+    [JsonPropertyName("text")]
+    public string Text { get; }
+}
+
+/// <summary>
 /// A button read from Meta whose <c>type</c> the SDK does not model, for example
-/// <c>VOICE_CALL</c> or <c>MPM</c>. It keeps the button in <see cref="ButtonsComponent.Buttons"/>
+/// <c>VOICE_CALL</c>. It keeps the button in <see cref="ButtonsComponent.Buttons"/>
 /// instead of failing the whole response.
 /// </summary>
 /// <remarks>

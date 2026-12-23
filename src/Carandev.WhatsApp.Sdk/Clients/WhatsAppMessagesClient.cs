@@ -116,6 +116,27 @@ public sealed class WhatsAppMessagesClient : IWhatsAppMessagesClient
         return SendAsync(request, WhatsAppJsonSerializerContext.Default.SendFlowMessageRequest, phoneNumberIdOverride, ct);
     }
 
+    /// <inheritdoc />
+    public Task<Result<MessageResponse>> SendProductAsync(string to, string catalogId, string productRetailerId, string? bodyText = null, string? footerText = null, Context? context = null, string? phoneNumberIdOverride = null, CancellationToken ct = default)
+    {
+        var request = new SendProductMessageRequest(to, catalogId, productRetailerId, bodyText, footerText, context);
+        return SendAsync(request, WhatsAppJsonSerializerContext.Default.SendProductMessageRequest, phoneNumberIdOverride, ct);
+    }
+
+    /// <inheritdoc />
+    public Task<Result<MessageResponse>> SendProductListAsync(string to, string headerText, string bodyText, string catalogId, IReadOnlyList<ProductSection> sections, string? footerText = null, Context? context = null, string? phoneNumberIdOverride = null, CancellationToken ct = default)
+    {
+        var request = new SendProductListMessageRequest(to, headerText, bodyText, catalogId, sections, footerText, context);
+        return SendAsync(request, WhatsAppJsonSerializerContext.Default.SendProductListMessageRequest, phoneNumberIdOverride, ct);
+    }
+
+    /// <inheritdoc />
+    public Task<Result<MessageResponse>> SendCatalogAsync(string to, string bodyText, string? thumbnailProductRetailerId = null, string? footerText = null, Context? context = null, string? phoneNumberIdOverride = null, CancellationToken ct = default)
+    {
+        var request = new SendCatalogMessageRequest(to, bodyText, thumbnailProductRetailerId, footerText, context);
+        return SendAsync(request, WhatsAppJsonSerializerContext.Default.SendCatalogMessageRequest, phoneNumberIdOverride, ct);
+    }
+
     private async Task<Result<MessageResponse>> SendAsync<TRequest>(TRequest request, JsonTypeInfo<TRequest> typeInfo, string? phoneNumberIdOverride, CancellationToken ct)
     {
         var httpRequest = _client.CreateRequest(HttpMethod.Post, MessagesPathTemplate, phoneNumberIdOverride);

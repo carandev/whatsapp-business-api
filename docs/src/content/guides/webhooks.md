@@ -211,6 +211,28 @@ sealed class SupportHandlers : WhatsAppWebhookHandlers
 
 Media messages carry an ID; download the file with [`IWhatsAppMediaClient`](../media/#download-inbound-media).
 
+### Orders
+
+When a customer sends a cart from a catalog, single-product, or multi-product message, it arrives as an `OrderWebhookMessage`. Prices are `decimal`:
+
+```csharp
+if (message is OrderWebhookMessage { Order: var order })
+{
+    var total = order.ProductItems.Sum(item => item.ItemPrice * item.Quantity);
+    Console.WriteLine($"Order from {message.From} on catalog {order.CatalogId}: {total} {order.ProductItems[0].Currency}");
+    // order.Text holds the note the customer typed with the cart, when there is one
+}
+```
+
+When a customer taps "Message business" on a product, the text message they send carries the product in `Context.ReferredProduct`:
+
+```csharp
+if (message is TextWebhookMessage { Context.ReferredProduct: { } product } text)
+{
+    Console.WriteLine($"Question about {product.ProductRetailerId}: {text.Text.Body}");
+}
+```
+
 ### Storing messages
 
 A `WebhookMessage` serializes with its `type` discriminator, so you can store it as JSON and read it back as the same concrete type. `message.Type` holds the raw Meta type; for a type the SDK does not model, the message deserializes as a bare `WebhookMessage` with its fields in `Extra`, and serializing it writes them back unchanged:

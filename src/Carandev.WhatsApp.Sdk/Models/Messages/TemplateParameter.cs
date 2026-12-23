@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Carandev.WhatsApp.Sdk.Models.Messages.Interactive;
 
 namespace Carandev.WhatsApp.Sdk.Models.Messages;
 
@@ -15,6 +16,7 @@ namespace Carandev.WhatsApp.Sdk.Models.Messages;
 [JsonDerivedType(typeof(DocumentParameter), "document")]
 [JsonDerivedType(typeof(VideoParameter), "video")]
 [JsonDerivedType(typeof(PayloadParameter), "payload")]
+[JsonDerivedType(typeof(ActionParameter), "action")]
 public abstract record TemplateParameter
 {
     private protected TemplateParameter()
@@ -247,4 +249,131 @@ public sealed record PayloadParameter : TemplateParameter
     /// </summary>
     [JsonPropertyName("payload")]
     public string Payload { get; }
+}
+
+/// <summary>
+/// The <c>action</c> object of an <see cref="ActionParameter"/>: the thumbnail and, for an MPM
+/// template, the product sections. Build one with <see cref="ForCatalog"/> or
+/// <see cref="ForMultiProduct"/>.
+/// </summary>
+public sealed record TemplateButtonAction
+{
+    /// <summary>
+    /// The most sections Meta accepts in an MPM template.
+    /// </summary>
+    public const int MaxMultiProductSections = 10;
+
+    /// <summary>
+    /// The longest section title Meta accepts in an MPM template.
+    /// </summary>
+    public const int MaxMultiProductSectionTitleLength = 24;
+
+    private TemplateButtonAction(string? thumbnailProductRetailerId, IReadOnlyList<ProductSection>? sections)
+    {
+        ThumbnailProductRetailerId = thumbnailProductRetailerId;
+        Sections = sections;
+    }
+
+    /// <summary>
+    /// The action of a catalog template's <c>CATALOG</c> button.
+    /// </summary>
+    /// <param name="thumbnailProductRetailerId">
+    /// Optional retailer id (SKU) of the product used as the thumbnail. When
+    /// <see langword="null"/>, WhatsApp uses the first catalog item's image.
+    /// </param>
+    /// <returns>The catalog button action.</returns>
+    /// <exception cref="ArgumentException">
+    /// Thrown when <paramref name="thumbnailProductRetailerId"/> is supplied but empty, whitespace,
+    /// or padded with leading/trailing whitespace.
+    /// </exception>
+    public static TemplateButtonAction ForCatalog(string? thumbnailProductRetailerId = null)
+    {
+        if (thumbnailProductRetailerId is not null)
+        {
+            CommerceValidation.ThrowIfInvalidId(thumbnailProductRetailerId, nameof(thumbnailProductRetailerId));
+        }
+
+        return new TemplateButtonAction(thumbnailProductRetailerId, null);
+    }
+
+    /// <summary>
+    /// The action of a multi-product (MPM) template's <c>MPM</c> button. Validated against Meta's
+    /// MPM limits: 1-10 sections, section titles of at most 24 characters, and at most 30 products
+    /// in total.
+    /// </summary>
+    /// <param name="thumbnailProductRetailerId">
+    /// The retailer id (SKU) of the product used as the header thumbnail. Must not be null, empty,
+    /// whitespace, or padded with leading/trailing whitespace.
+    /// </param>
+    /// <param name="sections">The product sections shown.</param>
+    /// <returns>The MPM button action.</returns>
+    /// <exception cref="ArgumentException">
+    /// Thrown when <paramref name="thumbnailProductRetailerId"/> is invalid; when
+    /// <paramref name="sections"/> is null, empty, or has more than 10 items; when a section title
+    /// exceeds 24 characters; or when the sections hold more than 30 products in total.
+    /// </exception>
+    public static TemplateButtonAction ForMultiProduct(string thumbnailProductRetailerId, IReadOnlyList<ProductSection> sections)
+    {
+        CommerceValidation.ThrowIfInvalidId(thumbnailProductRetailerId, nameof(thumbnailProductRetailerId));
+        ProductSection.ThrowIfInvalidList(sections, nameof(sections));
+        if (sections.Count > MaxMultiProductSections)
+        {
+            throw new ArgumentException($"sections must contain at most {MaxMultiProductSections} items.", nameof(sections));
+        }
+
+        foreach (var section in sections)
+        {
+            if (section.Title.Length > MaxMultiProductSectionTitleLength)
+            {
+                throw new ArgumentException(
+                    $"Section title '{section.Title}' must not exceed {MaxMultiProductSectionTitleLength} characters.",
+                    nameof(sections));
+            }
+        }
+
+        return new TemplateButtonAction(thumbnailProductRetailerId, sections);
+    }
+
+    /// <summary>
+    /// The retailer id (SKU) of the product used as the thumbnail. Omitted when
+    /// <see langword="null"/>.
+    /// </summary>
+    [JsonPropertyName("thumbnail_product_retailer_id")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ThumbnailProductRetailerId { get; }
+
+    /// <summary>
+    /// The product sections of an MPM template. <see langword="null"/>, and omitted, for a catalog
+    /// template.
+    /// </summary>
+    [JsonPropertyName("sections")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<ProductSection>? Sections { get; }
+}
+
+/// <summary>
+/// An <c>action</c> parameter value, carried by the button of a catalog template
+/// (<see cref="ButtonParameterSubType.Catalog"/>) or a multi-product template
+/// (<see cref="ButtonParameterSubType.Mpm"/>).
+/// </summary>
+public sealed record ActionParameter : TemplateParameter
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ActionParameter"/> class.
+    /// </summary>
+    /// <param name="action">
+    /// The button action, from <see cref="TemplateButtonAction.ForCatalog"/> or
+    /// <see cref="TemplateButtonAction.ForMultiProduct"/>.
+    /// </param>
+    public ActionParameter(TemplateButtonAction action)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        Action = action;
+    }
+
+    /// <summary>
+    /// The button action.
+    /// </summary>
+    [JsonPropertyName("action")]
+    public TemplateButtonAction Action { get; }
 }

@@ -243,6 +243,7 @@ public class ClientInterfacesTests
             new[]
             {
                 nameof(IWhatsAppMessagesClient.SendAudioAsync),
+                nameof(IWhatsAppMessagesClient.SendCatalogAsync),
                 nameof(IWhatsAppMessagesClient.SendContactsAsync),
                 nameof(IWhatsAppMessagesClient.SendCtaUrlButtonAsync),
                 nameof(IWhatsAppMessagesClient.SendDocumentAsync),
@@ -250,6 +251,8 @@ public class ClientInterfacesTests
                 nameof(IWhatsAppMessagesClient.SendImageAsync),
                 nameof(IWhatsAppMessagesClient.SendListMessageAsync),
                 nameof(IWhatsAppMessagesClient.SendLocationAsync),
+                nameof(IWhatsAppMessagesClient.SendProductAsync),
+                nameof(IWhatsAppMessagesClient.SendProductListAsync),
                 nameof(IWhatsAppMessagesClient.SendReplyButtonsAsync),
                 nameof(IWhatsAppMessagesClient.SendStickerAsync),
                 nameof(IWhatsAppMessagesClient.SendTemplateAsync),

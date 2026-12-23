@@ -41,6 +41,7 @@ namespace Carandev.WhatsApp.Sdk.Serialization;
 [JsonSerializable(typeof(CopyCodeButton))]
 [JsonSerializable(typeof(CatalogButton))]
 [JsonSerializable(typeof(FlowButton))]
+[JsonSerializable(typeof(MpmButton))]
 // Messages — foundation (PR1)
 [JsonSerializable(typeof(Context))]
 [JsonSerializable(typeof(Contact))]
@@ -67,6 +68,8 @@ namespace Carandev.WhatsApp.Sdk.Serialization;
 [JsonSerializable(typeof(DocumentParameter))]
 [JsonSerializable(typeof(VideoParameter))]
 [JsonSerializable(typeof(PayloadParameter))]
+[JsonSerializable(typeof(ActionParameter))]
+[JsonSerializable(typeof(TemplateButtonAction))]
 // Messages — per-message-kind requests and response mapping (PR3)
 [JsonSerializable(typeof(SendTextMessageRequest))]
 [JsonSerializable(typeof(TextContent))]
@@ -140,6 +143,19 @@ namespace Carandev.WhatsApp.Sdk.Serialization;
 [JsonSerializable(typeof(FlowActionEnvelope))]
 [JsonSerializable(typeof(FlowInteractive))]
 [JsonSerializable(typeof(SendFlowMessageRequest))]
+// Interactive messages — catalog, single-product, and multi-product (issue #81)
+[JsonSerializable(typeof(ProductAction))]
+[JsonSerializable(typeof(ProductInteractive))]
+[JsonSerializable(typeof(SendProductMessageRequest))]
+[JsonSerializable(typeof(ProductItem))]
+[JsonSerializable(typeof(ProductSection))]
+[JsonSerializable(typeof(ProductListAction))]
+[JsonSerializable(typeof(ProductListInteractive))]
+[JsonSerializable(typeof(SendProductListMessageRequest))]
+[JsonSerializable(typeof(CatalogMessageParameters))]
+[JsonSerializable(typeof(CatalogAction))]
+[JsonSerializable(typeof(CatalogInteractive))]
+[JsonSerializable(typeof(SendCatalogMessageRequest))]
 // Webhooks — inbound message payload models (PR2 of issue #8)
 [JsonSerializable(typeof(WebhookEnvelope))]
 [JsonSerializable(typeof(WebhookEntry))]
@@ -175,6 +191,11 @@ namespace Carandev.WhatsApp.Sdk.Serialization;
 [JsonSerializable(typeof(RequestWelcomeWebhookMessage))]
 [JsonSerializable(typeof(SystemWebhookMessage))]
 [JsonSerializable(typeof(WebhookSystemContent))]
+// Webhooks — orders and referred products (issue #81)
+[JsonSerializable(typeof(OrderWebhookMessage))]
+[JsonSerializable(typeof(WebhookOrder))]
+[JsonSerializable(typeof(WebhookOrderItem))]
+[JsonSerializable(typeof(WebhookReferredProduct))]
 // Webhooks — inbound status payload models (PR3 of issue #8)
 [JsonSerializable(typeof(StatusesWebhookPayload))]
 [JsonSerializable(typeof(WebhookStatus))]

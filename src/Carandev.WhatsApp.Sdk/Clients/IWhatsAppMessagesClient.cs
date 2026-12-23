@@ -329,4 +329,113 @@ public interface IWhatsAppMessagesClient
     Task<Result<MessageResponse>> SendFlowAsync(string to, string bodyText, FlowMessageParameters flow, string? headerText = null, string? footerText = null, Context? context = null, string? phoneNumberIdOverride = null, CancellationToken ct = default) =>
         throw new NotSupportedException(
             $"{GetType().FullName} does not implement {nameof(SendFlowAsync)}. Use WhatsAppMessagesClient or implement the member.");
+
+    /// <summary>
+    /// Sends a single-product message via <c>POST /{phone_number_id}/messages</c>: one product
+    /// of a catalog connected to the WhatsApp Business Account. WhatsApp only delivers it inside an
+    /// open conversation (it cannot start one). Meta returns an error when the product is not in
+    /// the catalog.
+    /// </summary>
+    /// <param name="to">The recipient's phone number, in E.164 format.</param>
+    /// <param name="catalogId">The id of the catalog the product belongs to.</param>
+    /// <param name="productRetailerId">The product's retailer id (SKU) in the catalog.</param>
+    /// <param name="bodyText">Optional body text.</param>
+    /// <param name="footerText">Optional footer text.</param>
+    /// <param name="context">An optional reference to a prior inbound message being replied to.</param>
+    /// <param name="phoneNumberIdOverride">
+    /// An optional phone number id that takes precedence over
+    /// <see cref="WhatsAppOptions.PhoneNumberId"/> when resolving the sending identity.
+    /// </param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>
+    /// A successful <see cref="Result{T}"/> wrapping the sent <see cref="MessageResponse"/> on
+    /// success; a failed <see cref="Result{T}"/> when the Graph API call fails.
+    /// </returns>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="catalogId"/> or <paramref name="productRetailerId"/> is null, empty,
+    /// whitespace, or padded with whitespace; or <paramref name="bodyText"/> or
+    /// <paramref name="footerText"/> is supplied but empty or whitespace. No request is sent.
+    /// </exception>
+    /// <remarks>
+    /// This member has a default implementation that throws <see cref="NotSupportedException"/>, so
+    /// third-party implementations written before it existed keep compiling;
+    /// <see cref="WhatsAppMessagesClient"/> implements it.
+    /// </remarks>
+    Task<Result<MessageResponse>> SendProductAsync(string to, string catalogId, string productRetailerId, string? bodyText = null, string? footerText = null, Context? context = null, string? phoneNumberIdOverride = null, CancellationToken ct = default) =>
+        throw new NotSupportedException(
+            $"{GetType().FullName} does not implement {nameof(SendProductAsync)}. Use WhatsAppMessagesClient or implement the member.");
+
+    /// <summary>
+    /// Sends a multi-product message via <c>POST /{phone_number_id}/messages</c>: up to 30
+    /// products of a catalog, grouped in sections. WhatsApp only delivers it inside an open
+    /// conversation (it cannot start one). Products missing from the catalog are dropped; Meta
+    /// returns an error only when none of them exist.
+    /// </summary>
+    /// <param name="to">The recipient's phone number, in E.164 format.</param>
+    /// <param name="headerText">The required header text (Meta only allows a text header here).</param>
+    /// <param name="bodyText">The required body text.</param>
+    /// <param name="catalogId">The id of the catalog the products belong to.</param>
+    /// <param name="sections">The product sections: at least 1, with at most 30 products in total.</param>
+    /// <param name="footerText">Optional footer text.</param>
+    /// <param name="context">An optional reference to a prior inbound message being replied to.</param>
+    /// <param name="phoneNumberIdOverride">
+    /// An optional phone number id that takes precedence over
+    /// <see cref="WhatsAppOptions.PhoneNumberId"/> when resolving the sending identity.
+    /// </param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>
+    /// A successful <see cref="Result{T}"/> wrapping the sent <see cref="MessageResponse"/> on
+    /// success; a failed <see cref="Result{T}"/> when the Graph API call fails.
+    /// </returns>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="headerText"/> or <paramref name="bodyText"/> is null, empty, or whitespace;
+    /// <paramref name="catalogId"/> is invalid; or <paramref name="sections"/> is null, empty, or
+    /// holds more than 30 products in total. No request is sent.
+    /// </exception>
+    /// <remarks>
+    /// This member has a default implementation that throws <see cref="NotSupportedException"/>, so
+    /// third-party implementations written before it existed keep compiling;
+    /// <see cref="WhatsAppMessagesClient"/> implements it.
+    /// </remarks>
+    Task<Result<MessageResponse>> SendProductListAsync(string to, string headerText, string bodyText, string catalogId, IReadOnlyList<ProductSection> sections, string? footerText = null, Context? context = null, string? phoneNumberIdOverride = null, CancellationToken ct = default) =>
+        throw new NotSupportedException(
+            $"{GetType().FullName} does not implement {nameof(SendProductListAsync)}. Use WhatsAppMessagesClient or implement the member.");
+
+    /// <summary>
+    /// Sends a catalog message via <c>POST /{phone_number_id}/messages</c>: a button that opens
+    /// the business's whole catalog. WhatsApp draws the header from the catalog. To reach a
+    /// customer outside the 24-hour customer service window, send an approved catalog template
+    /// with <see cref="SendTemplateAsync"/> instead.
+    /// </summary>
+    /// <param name="to">The recipient's phone number, in E.164 format.</param>
+    /// <param name="bodyText">The required body text, at most 1024 characters.</param>
+    /// <param name="thumbnailProductRetailerId">
+    /// Optional retailer id (SKU) of the product used as the thumbnail. When
+    /// <see langword="null"/>, WhatsApp uses the first catalog item's image.
+    /// </param>
+    /// <param name="footerText">Optional footer text, at most 60 characters.</param>
+    /// <param name="context">An optional reference to a prior inbound message being replied to.</param>
+    /// <param name="phoneNumberIdOverride">
+    /// An optional phone number id that takes precedence over
+    /// <see cref="WhatsAppOptions.PhoneNumberId"/> when resolving the sending identity.
+    /// </param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>
+    /// A successful <see cref="Result{T}"/> wrapping the sent <see cref="MessageResponse"/> on
+    /// success; a failed <see cref="Result{T}"/> when the Graph API call fails.
+    /// </returns>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="bodyText"/> is null, empty, whitespace, or longer than 1024 characters;
+    /// <paramref name="footerText"/> is supplied but empty, whitespace, or longer than 60
+    /// characters; or <paramref name="thumbnailProductRetailerId"/> is supplied but invalid. No
+    /// request is sent.
+    /// </exception>
+    /// <remarks>
+    /// This member has a default implementation that throws <see cref="NotSupportedException"/>, so
+    /// third-party implementations written before it existed keep compiling;
+    /// <see cref="WhatsAppMessagesClient"/> implements it.
+    /// </remarks>
+    Task<Result<MessageResponse>> SendCatalogAsync(string to, string bodyText, string? thumbnailProductRetailerId = null, string? footerText = null, Context? context = null, string? phoneNumberIdOverride = null, CancellationToken ct = default) =>
+        throw new NotSupportedException(
+            $"{GetType().FullName} does not implement {nameof(SendCatalogAsync)}. Use WhatsAppMessagesClient or implement the member.");
 }

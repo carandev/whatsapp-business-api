@@ -75,6 +75,7 @@ internal sealed class TemplateButtonListConverter : JsonConverter<IReadOnlyList<
         "COPY_CODE",
         "CATALOG",
         "FLOW",
+        "MPM",
     };
 
     /// <inheritdoc />

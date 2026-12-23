@@ -1,0 +1,24 @@
+{
+  "from": "16315551234",
+  "id": "wamid.ID_ORDER",
+  "timestamp": "1603059216",
+  "type": "order",
+  "order": {
+    "catalog_id": "194836987003835",
+    "text": "Please deliver after 6pm",
+    "product_items": [
+      {
+        "product_retailer_id": "di9ozbzfi4",
+        "quantity": 2,
+        "item_price": 30.5,
+        "currency": "USD"
+      },
+      {
+        "product_retailer_id": "nqryix03ez",
+        "quantity": 1,
+        "item_price": 25,
+        "currency": "USD"
+      }
+    ]
+  }
+}

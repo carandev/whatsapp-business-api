@@ -50,7 +50,7 @@ public record WebhookMessage
 
     /// <summary>
     /// The raw Meta <c>type</c> discriminator this message was read with (e.g. <c>"image"</c>, or
-    /// <c>"order"</c> for an unrecognized kind), set by <see cref="WebhookMessageConverter"/>.
+    /// <c>"unsupported"</c> for an unrecognized kind), set by <see cref="WebhookMessageConverter"/>.
     /// <see langword="null"/> on a message constructed in code. When writing, the converter
     /// emits the concrete type's own discriminator, and falls back to this value only for a
     /// bare <see cref="WebhookMessage"/>, so an unrecognized kind round-trips unchanged.
@@ -59,7 +59,7 @@ public record WebhookMessage
     public string? Type { get; init; }
 
     /// <summary>
-    /// Captures the raw kind-specific fields (e.g. <c>"order"</c>) that this concrete base type
+    /// Captures the raw kind-specific fields (e.g. <c>"errors"</c>) that this concrete base type
     /// does not model, populated by <see cref="WebhookMessageConverter"/> only when an
     /// unrecognized <c>type</c> falls back to this base type — so an unrecognized kind never
     /// silently drops data.
@@ -96,6 +96,32 @@ public sealed record WebhookMessageContext
     /// </summary>
     [JsonPropertyName("frequently_forwarded")]
     public bool? FrequentlyForwarded { get; init; }
+
+    /// <summary>
+    /// The catalog product the customer asked about. Present on a text message sent with the
+    /// "Message business" button of a product (from a single-product, multi-product, or catalog
+    /// message).
+    /// </summary>
+    [JsonPropertyName("referred_product")]
+    public WebhookReferredProduct? ReferredProduct { get; init; }
+}
+
+/// <summary>
+/// The catalog product a <see cref="WebhookMessageContext"/> refers to.
+/// </summary>
+public sealed record WebhookReferredProduct
+{
+    /// <summary>
+    /// The id of the catalog the product belongs to.
+    /// </summary>
+    [JsonPropertyName("catalog_id")]
+    public string CatalogId { get; init; } = default!;
+
+    /// <summary>
+    /// The product's retailer id (SKU) in the catalog.
+    /// </summary>
+    [JsonPropertyName("product_retailer_id")]
+    public string ProductRetailerId { get; init; } = default!;
 }
 
 /// <summary>
@@ -310,6 +336,7 @@ public sealed class WebhookMessageConverter : JsonConverter<WebhookMessage>
             "reaction" => JsonSerializer.Deserialize(root, context.ReactionWebhookMessage)!,
             "request_welcome" => JsonSerializer.Deserialize(root, context.RequestWelcomeWebhookMessage)!,
             "system" => JsonSerializer.Deserialize(root, context.SystemWebhookMessage)!,
+            "order" => JsonSerializer.Deserialize(root, context.OrderWebhookMessage)!,
             _ => ReadUnknown(root, context),
         };
 
@@ -339,6 +366,7 @@ public sealed class WebhookMessageConverter : JsonConverter<WebhookMessage>
             ReactionWebhookMessage reaction => ("reaction", JsonSerializer.SerializeToElement(reaction, context.ReactionWebhookMessage)),
             RequestWelcomeWebhookMessage requestWelcome => ("request_welcome", JsonSerializer.SerializeToElement(requestWelcome, context.RequestWelcomeWebhookMessage)),
             SystemWebhookMessage system => ("system", JsonSerializer.SerializeToElement(system, context.SystemWebhookMessage)),
+            OrderWebhookMessage order => ("order", JsonSerializer.SerializeToElement(order, context.OrderWebhookMessage)),
             _ => (value.Type, default(JsonElement)),
         };
 
