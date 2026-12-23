@@ -81,11 +81,24 @@ public enum ButtonParameterSubType
     /// A dynamic-URL button; carries a <see cref="TextParameter"/> for the URL's variable suffix.
     /// </summary>
     Url,
+
+    /// <summary>
+    /// A catalog template's <c>CATALOG</c> button; carries an optional <see cref="ActionParameter"/>
+    /// built with <see cref="TemplateButtonAction.ForCatalog"/>. Serialized as <c>CATALOG</c>.
+    /// </summary>
+    Catalog,
+
+    /// <summary>
+    /// A multi-product template's <c>MPM</c> button; carries an <see cref="ActionParameter"/> built
+    /// with <see cref="TemplateButtonAction.ForMultiProduct"/>. Serialized as <c>mpm</c>.
+    /// </summary>
+    Mpm,
 }
 
 /// <summary>
 /// Converts <see cref="ButtonParameterSubType"/> to and from Meta's lower-snake-case JSON string
-/// values (<c>quick_reply</c>, <c>url</c>).
+/// values (<c>quick_reply</c>, <c>url</c>, <c>CATALOG</c>, <c>mpm</c>). Meta's documented
+/// spelling is written; either case is read for the catalog and MPM values.
 /// </summary>
 public sealed class ButtonParameterSubTypeJsonConverter : JsonConverter<ButtonParameterSubType>
 {
@@ -97,6 +110,8 @@ public sealed class ButtonParameterSubTypeJsonConverter : JsonConverter<ButtonPa
         {
             "quick_reply" => ButtonParameterSubType.QuickReply,
             "url" => ButtonParameterSubType.Url,
+            "CATALOG" or "catalog" => ButtonParameterSubType.Catalog,
+            "mpm" or "MPM" => ButtonParameterSubType.Mpm,
             _ => throw new JsonException($"Unknown button parameter sub_type '{value}'."),
         };
     }
@@ -110,6 +125,8 @@ public sealed class ButtonParameterSubTypeJsonConverter : JsonConverter<ButtonPa
         {
             ButtonParameterSubType.QuickReply => "quick_reply",
             ButtonParameterSubType.Url => "url",
+            ButtonParameterSubType.Catalog => "CATALOG",
+            ButtonParameterSubType.Mpm => "mpm",
             _ => throw new ArgumentOutOfRangeException(nameof(value), value, "Unknown button parameter sub_type."),
         });
     }

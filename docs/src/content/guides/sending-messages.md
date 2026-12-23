@@ -87,7 +87,36 @@ await messages.SendTemplateAsync(to, "order_update", "en_US",
 ]);
 ```
 
-Available parameter types: `TextParameter`, `CurrencyParameter`, and `DateTimeParameter` for text variables; `ImageParameter`, `DocumentParameter`, and `VideoParameter` for media headers; and `PayloadParameter` for quick-reply buttons.
+Available parameter types: `TextParameter`, `CurrencyParameter`, and `DateTimeParameter` for text variables; `ImageParameter`, `DocumentParameter`, and `VideoParameter` for media headers; `PayloadParameter` for quick-reply buttons; and `ActionParameter` for catalog and multi-product template buttons.
+
+### Catalog and multi-product templates
+
+Approved catalog and multi-product (MPM) templates are how you show products outside the 24-hour window. A catalog template's `CATALOG` button takes an optional thumbnail:
+
+```csharp
+await messages.SendTemplateAsync(to, "spring_catalog", "es",
+[
+    new ButtonParameterComponent(ButtonParameterSubType.Catalog, index: "0",
+        [new ActionParameter(TemplateButtonAction.ForCatalog(thumbnailProductRetailerId: "sku-42"))]),
+]);
+```
+
+An MPM template's `MPM` button carries the thumbnail and the products. `ForMultiProduct` enforces Meta's MPM limits (1 to 10 sections, section titles of up to 24 characters, at most 30 products):
+
+```csharp
+await messages.SendTemplateAsync(to, "weekly_picks", "es",
+[
+    new HeaderParameterComponent([new TextParameter("Ana")]),
+    new ButtonParameterComponent(ButtonParameterSubType.Mpm, index: "0",
+    [
+        new ActionParameter(TemplateButtonAction.ForMultiProduct("sku-42",
+        [
+            new ProductSection("Drinks", ["sku-42", "sku-43"]),
+            new ProductSection("Snacks", ["sku-77"]),
+        ])),
+    ]),
+]);
+```
 
 ## Interactive messages
 
@@ -154,6 +183,46 @@ await messages.SendFlowAsync(to, "Book your next visit.", flow,
 ```
 
 `FlowAction.Navigate` (the default) opens `screen` with `data`; both are optional, and `data` must be a non-empty JSON object. `FlowAction.DataExchange` asks your [Flow endpoint](../flows/#data-endpoint) for the first screen instead, so it rejects `screen` and `data`. Invalid combinations throw `ArgumentException` before any request is sent.
+
+## Catalog and products
+
+These messages show products from a Meta commerce catalog connected to your WhatsApp Business Account; products are addressed by their retailer ID (SKU). When the customer sends a cart, it arrives as an [order webhook](../webhooks/#orders).
+
+### Catalog
+
+Opens your whole catalog. WhatsApp draws the header; the body may be up to 1024 characters and the footer up to 60. The thumbnail defaults to the first catalog item:
+
+```csharp
+await messages.SendCatalogAsync(to,
+    bodyText: "Browse our menu and order from the chat.",
+    thumbnailProductRetailerId: "sku-42",
+    footerText: "Free delivery today");
+```
+
+### Single product
+
+```csharp
+await messages.SendProductAsync(to, catalogId: "194836987003835", productRetailerId: "sku-42",
+    bodyText: "Our best seller this week");
+```
+
+### Multi-product
+
+A text header and a body are required. Sections hold up to 30 products in total; more throw an `ArgumentException` before anything is sent:
+
+```csharp
+await messages.SendProductListAsync(to,
+    headerText: "Our menu",
+    bodyText: "Pick what you like",
+    catalogId: "194836987003835",
+    sections:
+    [
+        new ProductSection("Drinks", ["sku-42", "sku-43"]),
+        new ProductSection("Snacks", ["sku-77"]),
+    ]);
+```
+
+Single-product and multi-product messages can only be sent inside an open conversation; they cannot start one. Use a [catalog or MPM template](#catalog-and-multi-product-templates) for that. Meta rejects the message when none of the products exist in the catalog, and drops the missing ones when only some do.
 
 ## Handling the result
 

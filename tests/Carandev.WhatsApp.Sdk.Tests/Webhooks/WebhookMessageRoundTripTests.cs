@@ -28,7 +28,9 @@ public class WebhookMessageRoundTripTests
         { "reaction.json", "reaction", typeof(ReactionWebhookMessage) },
         { "request-welcome.json", "request_welcome", typeof(RequestWelcomeWebhookMessage) },
         { "system.json", "system", typeof(SystemWebhookMessage) },
-        { "unknown-type.json", "order", typeof(WebhookMessage) },
+        { "order.json", "order", typeof(OrderWebhookMessage) },
+        { "text-referred-product.json", "text", typeof(TextWebhookMessage) },
+        { "unknown-type.json", "unsupported", typeof(WebhookMessage) },
     };
 
     [Theory]
@@ -88,10 +90,10 @@ public class WebhookMessageRoundTripTests
         var roundTripped = Deserialize(Serialize(original));
 
         Assert.IsType<WebhookMessage>(roundTripped, exactMatch: true);
-        Assert.Equal("order", roundTripped.Type);
+        Assert.Equal("unsupported", roundTripped.Type);
         Assert.NotNull(roundTripped.Extra);
-        Assert.Equal(["order"], roundTripped.Extra!.Keys);
-        Assert.Equal("123456", roundTripped.Extra["order"].GetProperty("catalog_id").GetString());
+        Assert.Equal(["errors"], roundTripped.Extra!.Keys);
+        Assert.Equal(131051, roundTripped.Extra["errors"][0].GetProperty("code").GetInt32());
     }
 
     [Fact]

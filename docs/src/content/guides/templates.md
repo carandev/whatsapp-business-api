@@ -56,7 +56,7 @@ var request = new CreateTemplateRequest(
 };
 ```
 
-Button types: `UrlButton`, `PhoneNumberButton`, `QuickReplyButton`, `CopyCodeButton`, `OtpButton`, `CatalogButton`, and `FlowButton`. Headers: `TextHeaderComponent`, `ImageHeaderComponent`, `VideoHeaderComponent`, and `DocumentHeaderComponent`; media headers take an example handle from a resumable upload.
+Button types: `UrlButton`, `PhoneNumberButton`, `QuickReplyButton`, `CopyCodeButton`, `OtpButton`, `CatalogButton`, `MpmButton`, and `FlowButton`. Catalog and MPM templates must use the `MARKETING` category; see [sending them](../sending-messages/#catalog-and-multi-product-templates). Headers: `TextHeaderComponent`, `ImageHeaderComponent`, `VideoHeaderComponent`, and `DocumentHeaderComponent`; media headers take an example handle from a resumable upload.
 
 ## List
 

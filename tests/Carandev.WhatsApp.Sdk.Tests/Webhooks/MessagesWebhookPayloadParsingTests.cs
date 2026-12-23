@@ -165,6 +165,62 @@ public class MessagesWebhookPayloadParsingTests
     }
 
     [Fact]
+    public void Order_ParsesToTypedModel_WithDecimalPrices()
+    {
+        var message = Deserialize("order.json");
+
+        var order = Assert.IsType<OrderWebhookMessage>(message);
+        Assert.Equal("order", order.Type);
+        Assert.Equal("194836987003835", order.Order.CatalogId);
+        Assert.Equal("Please deliver after 6pm", order.Order.Text);
+        Assert.Equal(2, order.Order.ProductItems.Count);
+        var first = order.Order.ProductItems[0];
+        Assert.Equal("di9ozbzfi4", first.ProductRetailerId);
+        Assert.Equal(2, first.Quantity);
+        Assert.Equal(30.5m, first.ItemPrice);
+        Assert.Equal("USD", first.Currency);
+        Assert.Equal(25m, order.Order.ProductItems[1].ItemPrice);
+        Assert.Null(order.Extra);
+    }
+
+    [Fact]
+    public void Order_WithoutText_AndQuotedNumbers_Parses()
+    {
+        const string json = """
+            {"from":"16315551234","id":"wamid.X","timestamp":"1","type":"order",
+             "order":{"catalog_id":"1","product_items":[{"product_retailer_id":"sku","quantity":"3","item_price":"9.99","currency":"COP"}]}}
+            """;
+
+        var message = JsonSerializer.Deserialize(json, WhatsAppJsonSerializerContext.Default.WebhookMessage);
+
+        var order = Assert.IsType<OrderWebhookMessage>(message);
+        Assert.Null(order.Order.Text);
+        var item = Assert.Single(order.Order.ProductItems);
+        Assert.Equal(3, item.Quantity);
+        Assert.Equal(9.99m, item.ItemPrice);
+    }
+
+    [Fact]
+    public void Text_WithReferredProduct_ExposesCatalogAndProduct()
+    {
+        var message = Deserialize("text-referred-product.json");
+
+        var text = Assert.IsType<TextWebhookMessage>(message);
+        Assert.Equal("Is this available in red?", text.Text.Body);
+        Assert.Equal("wamid.ID_PRODUCT_MESSAGE", text.Context?.Id);
+        Assert.Equal("194836987003835", text.Context?.ReferredProduct?.CatalogId);
+        Assert.Equal("di9ozbzfi4", text.Context?.ReferredProduct?.ProductRetailerId);
+    }
+
+    [Fact]
+    public void Text_WithoutReferredProduct_LeavesItNull()
+    {
+        var message = Deserialize("text.json");
+
+        Assert.Null(message.Context?.ReferredProduct);
+    }
+
+    [Fact]
     public void UnrecognizedType_FallsBackToUnknown_WithoutThrowing()
     {
         var message = Deserialize("unknown-type.json");
@@ -172,7 +228,7 @@ public class MessagesWebhookPayloadParsingTests
         Assert.IsType<WebhookMessage>(message, exactMatch: true);
         Assert.Equal("16315551234", message.From);
         Assert.NotNull(message.Extra);
-        Assert.Contains("order", message.Extra!.Keys);
+        Assert.Contains("errors", message.Extra!.Keys);
     }
 
     [Fact]

@@ -1,0 +1,17 @@
+{
+  "from": "16315551234",
+  "id": "wamid.ID_REFERRED",
+  "timestamp": "1603059217",
+  "context": {
+    "from": "15550783881",
+    "id": "wamid.ID_PRODUCT_MESSAGE",
+    "referred_product": {
+      "catalog_id": "194836987003835",
+      "product_retailer_id": "di9ozbzfi4"
+    }
+  },
+  "type": "text",
+  "text": {
+    "body": "Is this available in red?"
+  }
+}
