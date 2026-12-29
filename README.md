@@ -236,7 +236,7 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
 2. Merging the release PR creates the `vX.Y.Z` tag and GitHub release.
 3. The same workflow then builds, tests, packs, and pushes the package to nuget.org, and attaches the packages to the release.
 
-The publish job runs in the `nuget` GitHub environment and needs a `NUGET_API_KEY` secret: a nuget.org API key with push scope for the `Carandev.*` glob. The repository must also allow GitHub Actions to create pull requests (Settings → Actions → General → Workflow permissions).
+The publish job runs in the `nuget` GitHub environment and authenticates with [nuget.org Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing): `NuGet/login` trades the job's GitHub OIDC token for a one-hour API key, so no API key secret is stored. The nuget.org Trusted Publishing policy must name owner `carandev`, repository `whatsapp-business-api`, workflow file `release.yml`, and environment `nuget`. To publish an existing release again, run the Release workflow manually with its tag (`gh workflow run release.yml -f tag=v0.7.0`). The repository must also allow GitHub Actions to create pull requests (Settings → Actions → General → Workflow permissions).
 
 ## License
 

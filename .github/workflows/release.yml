@@ -7,9 +7,22 @@ name: Release
 # 3. The publish job below then builds, tests, packs, and pushes the package to nuget.org.
 # Publishing runs in this same workflow because tags created with GITHUB_TOKEN do not
 # trigger other workflows.
+#
+# nuget.org authentication uses Trusted Publishing: NuGet/login exchanges the job's GitHub
+# OIDC token for a one-hour API key, so no long-lived NUGET_API_KEY secret is stored. The
+# nuget.org policy must name owner "carandev", repository "whatsapp-business-api", workflow
+# file "release.yml", and environment "nuget".
+#
+# Run the workflow manually with a tag (e.g. v0.7.0) to publish an existing release again.
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to publish to nuget.org (e.g. v0.7.0)
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -25,6 +38,7 @@ env:
 
 jobs:
   release-please:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
@@ -39,13 +53,29 @@ jobs:
 
   publish:
     needs: release-please
-    if: needs.release-please.outputs.release_created == 'true'
+    if: >-
+      !cancelled() && (
+        needs.release-please.outputs.release_created == 'true' ||
+        github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     environment: nuget
+    permissions:
+      contents: write   # upload the packages to the GitHub release
+      id-token: write   # GitHub OIDC token for nuget.org Trusted Publishing
+    env:
+      TAG: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
     steps:
+      - name: Resolve version
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+ ]]; then
+            echo "::error::'$TAG' is not a vX.Y.Z tag."
+            exit 1
+          fi
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.release-please.outputs.tag_name }}
+          ref: ${{ env.TAG }}
 
       - uses: actions/setup-dotnet@v6
         with:
@@ -58,22 +88,28 @@ jobs:
         run: dotnet restore
 
       - name: Build
-        run: dotnet build --configuration Release --no-restore -p:Version=${{ needs.release-please.outputs.version }}
+        run: dotnet build --configuration Release --no-restore -p:Version=${{ env.VERSION }}
 
       - name: Test
         run: dotnet test --configuration Release --no-build
 
       - name: Pack
-        run: dotnet pack --configuration Release --no-build --output artifacts -p:Version=${{ needs.release-please.outputs.version }}
+        run: dotnet pack --configuration Release --no-build --output artifacts -p:Version=${{ env.VERSION }}
+
+      - name: Log in to nuget.org (Trusted Publishing)
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: carandev
 
       - name: Push to nuget.org
         run: >
           dotnet nuget push "artifacts/*.nupkg"
-          --api-key "${{ secrets.NUGET_API_KEY }}"
+          --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}"
           --source https://api.nuget.org/v3/index.json
           --skip-duplicate
 
       - name: Attach packages to the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ needs.release-please.outputs.tag_name }}" artifacts/* --clobber
+        run: gh release upload "$TAG" artifacts/* --clobber
